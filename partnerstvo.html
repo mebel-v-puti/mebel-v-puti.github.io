@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6fa">
+<meta name="description" content="«Мебель в пути» — партнёр проекта «МосМесто» по перевозке мебели.">
+<title>Партнёрство с «МосМесто» — Мебель в пути</title>
+<link rel="stylesheet" href="style.css">
+<script src="fleet.js" defer></script>
+<script src="chat.js" defer></script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a>
+    <nav aria-label="Основная навигация"><a href="./">Главная</a><a href="raschet.html">Расчёт</a><a href="avtopark.html">Автопарк</a><a href="podgotovka.html">Подготовка</a><a href="partnerstvo.html" aria-current="page">Партнёрство</a></nav>
+    <button class="outline header-chat" type="button" data-chat><span class="spark" aria-hidden="true">✦</span> Помощник</button>
+  </div>
+</header>
+<main>
+
+<section class="wrap partner-page">
+  <div class="partner-hero">
+    <div class="partner-lockup"><span class="partner-mark" aria-hidden="true">М</span><span>МосМесто</span></div>
+    <h1 class="page-title">Партнёрство с «МосМесто»</h1>
+    <p>Подбираете офис или другое помещение в Москве? Посмотрите варианты в «МосМесто», а перевозку мебели спланируйте здесь.</p>
+    <div class="page-actions"><a class="primary" href="https://mosmesto.github.io/">Открыть «МосМесто»</a><a class="outline" href="raschet.html">Рассчитать перевозку</a></div>
+  </div>
+  <div class="partner-details"><article><h2>МосМесто</h2><p>Подбор помещений в Москве: от переговорных и офисов до складов.</p></article><article><h2>Мебель в пути</h2><p>Выбор машины, расчёт стоимости по весу и планирование перевозки.</p></article></div>
+</section>
+</main>
+<footer class="wrap footer"><a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a><span>Перевозка мебели по Москве</span><a class="footer-partner" href="partnerstvo.html">Партнёр «МосМесто»</a></footer>
+<button class="fab" type="button" data-chat><span aria-hidden="true">✦</span> Помощник</button>
+<dialog id="chat" aria-labelledby="chat-title"><div class="chat-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✦</div><div><h2 id="chat-title">Помощник по переезду</h2><p id="chat-subtitle">Советы и расчёт стоимости</p></div><button class="close" type="button" aria-label="Закрыть помощника" data-close>×</button></header>
+<div id="messages" class="messages" role="log" aria-live="polite"><p class="message answer">Помогу оценить вес мебели, разобраться в тарифе и подготовиться к переезду. Что вас интересует?</p></div>
+<div class="prompts"><button type="button">Как упаковать мебель?</button><button type="button">Как оценить вес?</button><button type="button">Сколько стоит 200 кг?</button></div>
+<form id="chat-form"><label class="sr" for="chat-input">Ваш вопрос</label><input id="chat-input" maxlength="400" placeholder="Напишите вопрос…" required><button type="submit" class="primary">Отправить</button></form></div></dialog>
+
+</body>
+</html>

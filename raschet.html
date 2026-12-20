@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6fa">
+<meta name="description" content="Укажите адреса, время и вес мебели, выберите машину и получите предварительный расчёт перевозки.">
+<title>Расчёт перевозки — Мебель в пути</title>
+<link rel="stylesheet" href="style.css">
+<script src="fleet.js" defer></script>
+<script src="chat.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a>
+    <nav aria-label="Основная навигация"><a href="./">Главная</a><a href="raschet.html" aria-current="page">Расчёт</a><a href="avtopark.html">Автопарк</a><a href="podgotovka.html">Подготовка</a><a href="partnerstvo.html">Партнёрство</a></nav>
+    <button class="outline header-chat" type="button" data-chat><span class="spark" aria-hidden="true">✦</span> Помощник</button>
+  </div>
+</header>
+<main>
+<section class="booking wrap" id="booking" aria-labelledby="booking-title">
+  <div class="section-head"><h1 class="page-title" id="booking-title">Расчёт перевозки</h1><p>Стоимость груза — 250 ₽ за килограмм. Подача машины и услуги показаны отдельно.</p></div>
+  <form id="order">
+    <div class="fields">
+      <fieldset><legend>Маршрут</legend>
+        <div class="route"><label>Откуда забрать<input id="pickup" name="pickup" required maxlength="160" placeholder="Москва, улица и дом"></label>
+        <label>Куда доставить<input id="dropoff" name="dropoff" required maxlength="160" placeholder="Москва, улица и дом"></label>
+        <button type="button" id="swap" class="swap" aria-label="Поменять адреса местами" title="Поменять адреса местами">⇄</button></div>
+      </fieldset>
+      <fieldset><legend>Дата и время подачи</legend>
+        <div class="two"><label>Дата<input type="date" id="date" name="date" required></label>
+        <label>Время по Москве<select id="time" name="time" required><option value="">Выберите время</option></select></label></div>
+      </fieldset>
+      <fieldset><legend>Вес мебели</legend>
+        <div class="weight-row"><div class="range-wrap"><label class="sr" for="slider">Вес в килограммах</label><input id="slider" type="range" min="1" max="1500" value="100"><div class="range-labels"><span>1 кг</span><span>1 500 кг</span></div></div>
+        <label class="number"><span class="sr">Точный вес в килограммах</span><input id="weight" name="weight" type="number" min="1" max="1500" value="100" required><span aria-hidden="true">кг</span></label></div>
+        <button class="text-btn" type="button" data-chat="Как оценить вес мебели?">Как оценить вес мебели?</button>
+      </fieldset>
+      <fieldset id="vehicle-field"><legend>Автомобиль</legend>
+        <div class="vehicle-options" id="vehicle-options"></div>
+        <p id="vehicle-note" class="field-note" aria-live="polite"></p>
+        <a class="text-btn" href="avtopark.html">Сравнить машины</a>
+      </fieldset>
+      <fieldset class="services"><legend>Дополнительные услуги</legend>
+        <label class="service"><input type="checkbox" id="loaders"><span><strong>Два грузчика</strong><small>Погрузка и выгрузка</small></span><b>+2 400 ₽</b></label>
+        <label class="service"><input type="checkbox" id="packing"><span><strong>Упаковка мебели</strong><small>Плёнка и защита углов</small></span><b>+890 ₽</b></label>
+      </fieldset>
+    </div>
+    <aside class="estimate" aria-labelledby="estimate-title">
+      <div class="estimate-header"><span class="estimate-icon" aria-hidden="true">₽</span><h3 id="estimate-title">Ваш расчёт</h3></div>
+      <dl><div><dt>Автомобиль</dt><dd id="estimate-vehicle">Легковой универсал</dd></div><div><dt>Подача машины</dt><dd>1 490 ₽</dd></div><div><dt>Вес · 250 ₽/кг</dt><dd id="cargo-price">25 000 ₽</dd></div><div id="extras-line" hidden><dt>Дополнительные услуги</dt><dd id="extras-price"></dd></div></dl>
+      <div class="total-label">Предварительная стоимость</div><output id="total" for="weight loaders packing" aria-live="polite">26 490 ₽</output>
+      <button class="primary order-btn" type="submit">Сохранить заявку</button>
+      <p class="estimate-note">Тарифы демонстрационные. Заявка сохраняется в этом браузере.</p>
+      <button id="saved-button" class="text-btn" type="button" hidden>Открыть сохранённую заявку</button>
+    </aside>
+  </form>
+</section>
+</main>
+<footer class="wrap footer"><a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a><span>Перевозка мебели по Москве</span><a class="footer-partner" href="partnerstvo.html">Партнёр «МосМесто»</a></footer>
+<button class="fab" type="button" data-chat><span aria-hidden="true">✦</span> Помощник</button>
+<dialog id="chat" aria-labelledby="chat-title"><div class="chat-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✦</div><div><h2 id="chat-title">Помощник по переезду</h2><p id="chat-subtitle">Советы и расчёт стоимости</p></div><button class="close" type="button" aria-label="Закрыть помощника" data-close>×</button></header>
+<div id="messages" class="messages" role="log" aria-live="polite"><p class="message answer">Помогу оценить вес мебели, разобраться в тарифе и подготовиться к переезду. Что вас интересует?</p></div>
+<div class="prompts"><button type="button">Как упаковать мебель?</button><button type="button">Как оценить вес?</button><button type="button">Сколько стоит 200 кг?</button></div>
+<form id="chat-form"><label class="sr" for="chat-input">Ваш вопрос</label><input id="chat-input" maxlength="400" placeholder="Напишите вопрос…" required><button type="submit" class="primary">Отправить</button></form></div></dialog>
+<dialog id="receipt" aria-labelledby="receipt-title"><div class="receipt-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✓</div><div><h2 id="receipt-title">Заявка сохранена</h2><p>Её можно открыть в этом браузере.</p></div><button class="close" type="button" aria-label="Закрыть заявку" data-close>×</button></header><dl id="receipt-list"></dl><button class="primary" type="button" data-close>Готово</button></div></dialog>
+</body>
+</html>
