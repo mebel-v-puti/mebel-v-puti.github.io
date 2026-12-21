@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Услуги — Мебель в пути</title><meta name="description" content="Выберите сценарий перевозки мебели по Москве.">
+<link rel="stylesheet" href="style.css"><script src="fleet.js" defer></script><script src="chat.js" defer></script>
+</head><body>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a>
+    <nav aria-label="Основная навигация"><a href="./">Главная</a><a href="raschet.html">Расчёт</a><a href="uslugi.html" aria-current="page">Услуги</a><a href="avtopark.html">Автопарк</a><a href="ceny.html">Цены</a><details class="nav-more"><summary>Ещё</summary><div><a href="business.html">Для бизнеса</a><a href="podgotovka.html">Подготовка</a><a href="partnerstvo.html">Партнёрство</a><a href="kontakty.html">Контакты</a></div></details></nav>
+    <a class="outline header-account" href="kabinet.html">Личный кабинет</a>
+  </div>
+</header>
+<main>
+<section class="wrap inner-page">
+<div class="page-intro"><h1 class="page-title">Услуги перевозки</h1><p>Выберите, что нужно перевезти. В расчёте можно составить список мебели и добавить грузчиков или упаковку.</p></div>
+<div class="feature-grid">
+<article><h2>Один предмет</h2><p>Для дивана, шкафа, стола или другой отдельной вещи. Проверьте вес и размеры перед выбором машины.</p><a class="outline" href="raschet.html?service=item">Рассчитать перевозку</a></article>
+<article><h2>Квартирный переезд</h2><p>Мебель, коробки и вещи из квартиры. Укажите этажи и лифты по обоим адресам.</p><a class="outline" href="raschet.html?service=home">Рассчитать переезд</a></article>
+<article><h2>Доставка из магазина</h2><p>Укажите адрес магазина или склада и размеры мебели с упаковкой.</p><a class="outline" href="raschet.html?service=shop">Рассчитать доставку</a></article>
+<article><h2>Офисный переезд</h2><p>Столы, кресла, стеллажи и коробки. Можно заполнить данные организации и контактного лица.</p><a class="outline" href="raschet.html?service=office">Рассчитать для бизнеса</a></article>
+</div></section></main>
+<footer class="wrap footer"><a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a><span>Перевозка мебели по Москве</span><a class="footer-partner" href="partnerstvo.html">Партнёр «МосМесто»</a></footer>
+<button class="fab" type="button" data-chat><span aria-hidden="true">✦</span> Помощник</button>
+<dialog id="chat" aria-labelledby="chat-title"><div class="chat-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✦</div><div><h2 id="chat-title">Помощник по переезду</h2><p id="chat-subtitle">Советы и расчёт стоимости</p></div><button class="close" type="button" aria-label="Закрыть помощника" data-close>×</button></header>
+<div id="messages" class="messages" role="log" aria-live="polite"><p class="message answer">Помогу оценить вес мебели, разобраться в тарифе и подготовиться к переезду. Что вас интересует?</p></div>
+<div class="prompts"><button type="button">Как упаковать мебель?</button><button type="button">Как оценить вес?</button><button type="button">Сколько стоит 200 кг?</button></div>
+<form id="chat-form"><label class="sr" for="chat-input">Ваш вопрос</label><input id="chat-input" maxlength="400" placeholder="Напишите вопрос…" required><button type="submit" class="primary">Отправить</button></form></div></dialog>
+
+</body></html>

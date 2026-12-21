@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет — Мебель в пути</title><meta name="description" content="История перевозок, детали заявок и профиль.">
+<link rel="stylesheet" href="style.css"><script src="fleet.js" defer></script><script src="chat.js" defer></script><script src="order-data.js" defer></script><script src="account.js" defer></script>
+</head><body>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a>
+    <nav aria-label="Основная навигация"><a href="./">Главная</a><a href="raschet.html">Расчёт</a><a href="uslugi.html">Услуги</a><a href="avtopark.html">Автопарк</a><a href="ceny.html">Цены</a><details class="nav-more"><summary>Ещё</summary><div><a href="business.html">Для бизнеса</a><a href="podgotovka.html">Подготовка</a><a href="partnerstvo.html">Партнёрство</a><a href="kontakty.html">Контакты</a></div></details></nav>
+    <a class="outline header-account" href="kabinet.html" aria-current="page">Личный кабинет</a>
+  </div>
+</header>
+<main>
+<section class="wrap inner-page account">
+<div class="account-hero"><div><h1 class="page-title">Личный кабинет</h1><p id="account-greeting">Ваши заявки и данные для перевозок.</p></div><a class="primary" href="raschet.html">Новая заявка</a></div>
+<div class="account-nav" aria-label="Разделы кабинета"><a href="#history">Мои заявки</a><a href="#profile">Контактные данные</a></div>
+<section id="history" class="content-panel"><div class="panel-heading"><div><h2>Мои заявки</h2><p>Расчёты и контакты хранятся в этом браузере.</p></div></div>
+<div class="account-toolbar"><label>Поиск по заявкам<input id="order-search" type="search" placeholder="Адрес, мебель или номер заявки"></label><label>Период<select id="order-filter"><option value="all">Все заявки</option><option value="upcoming">Предстоящие даты</option><option value="past">Прошедшие даты</option></select></label>
+<label>Сортировка<select id="order-sort"><option value="recent">Недавно изменённые</option><option value="date">По дате перевозки</option><option value="price">Сначала дешевле</option></select></label></div>
+<p class="field-note" id="order-count" role="status"></p>
+<div id="account-orders"></div></section>
+<section id="profile" class="content-panel"><h2>Контактные данные</h2><p>Имя и телефон можно подставить в следующий расчёт. Все поля необязательны.</p>
+<form id="profile-form" class="profile-form"><div class="two"><label>Имя контактного лица<input name="name" autocomplete="name" maxlength="80"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" maxlength="32"></label><label>Электронная почта<input name="email" type="email" autocomplete="email" maxlength="120"></label><label>Организация<input name="company" autocomplete="organization" maxlength="120"></label></div>
+<div class="page-actions"><button class="primary" type="submit">Сохранить данные</button><span id="profile-status" role="status"></span></div></form></section></section></main>
+<footer class="wrap footer"><a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a><span>Перевозка мебели по Москве</span><a class="footer-partner" href="partnerstvo.html">Партнёр «МосМесто»</a></footer>
+<button class="fab" type="button" data-chat><span aria-hidden="true">✦</span> Помощник</button>
+<dialog id="chat" aria-labelledby="chat-title"><div class="chat-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✦</div><div><h2 id="chat-title">Помощник по переезду</h2><p id="chat-subtitle">Советы и расчёт стоимости</p></div><button class="close" type="button" aria-label="Закрыть помощника" data-close>×</button></header>
+<div id="messages" class="messages" role="log" aria-live="polite"><p class="message answer">Помогу оценить вес мебели, разобраться в тарифе и подготовиться к переезду. Что вас интересует?</p></div>
+<div class="prompts"><button type="button">Как упаковать мебель?</button><button type="button">Как оценить вес?</button><button type="button">Сколько стоит 200 кг?</button></div>
+<form id="chat-form"><label class="sr" for="chat-input">Ваш вопрос</label><input id="chat-input" maxlength="400" placeholder="Напишите вопрос…" required><button type="submit" class="primary">Отправить</button></form></div></dialog>
+
+</body></html>

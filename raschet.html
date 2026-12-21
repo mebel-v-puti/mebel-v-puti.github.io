@@ -9,37 +9,56 @@
 <link rel="stylesheet" href="style.css">
 <script src="fleet.js" defer></script>
 <script src="chat.js" defer></script>
+<script src="order-data.js" defer></script>
+<script src="cargo.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header class="header">
   <div class="wrap header-inner">
     <a class="brand" href="./" aria-label="Мебель в пути, главная"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>мебель<span class="brand-blue">впути</span></a>
-    <nav aria-label="Основная навигация"><a href="./">Главная</a><a href="raschet.html" aria-current="page">Расчёт</a><a href="avtopark.html">Автопарк</a><a href="podgotovka.html">Подготовка</a><a href="partnerstvo.html">Партнёрство</a></nav>
-    <button class="outline header-chat" type="button" data-chat><span class="spark" aria-hidden="true">✦</span> Помощник</button>
+    <nav aria-label="Основная навигация"><a href="./">Главная</a><a href="raschet.html" aria-current="page">Расчёт</a><a href="uslugi.html">Услуги</a><a href="avtopark.html">Автопарк</a><a href="ceny.html">Цены</a><details class="nav-more"><summary>Ещё</summary><div><a href="business.html">Для бизнеса</a><a href="podgotovka.html">Подготовка</a><a href="partnerstvo.html">Партнёрство</a><a href="kontakty.html">Контакты</a></div></details></nav>
+    <a class="outline header-account" href="kabinet.html">Личный кабинет</a>
   </div>
 </header>
 <main>
 <section class="booking wrap" id="booking" aria-labelledby="booking-title">
-  <div class="section-head"><h1 class="page-title" id="booking-title">Расчёт перевозки</h1><p>Стоимость груза — 250 ₽ за килограмм. Подача машины и услуги показаны отдельно.</p></div>
+  <div class="section-head"><h1 class="page-title" id="booking-title">Расчёт перевозки</h1><p>Стоимость груза — 30 ₽ за килограмм. Подача машины и услуги показаны отдельно.</p></div>
   <form id="order">
     <div class="fields">
+      <fieldset><legend>Вид перевозки</legend><label class="sr" for="service-type">Вид перевозки</label><select id="service-type" name="serviceType"><option value="standard">Перевозка мебели</option><option value="item">Один предмет</option><option value="home">Квартирный переезд</option><option value="shop">Доставка из магазина</option><option value="office">Офисный переезд</option></select><p id="edit-note" class="field-note" hidden>Вы редактируете сохранённую заявку.</p></fieldset>
       <fieldset><legend>Маршрут</legend>
         <div class="route"><label>Откуда забрать<input id="pickup" name="pickup" required maxlength="160" placeholder="Москва, улица и дом"></label>
         <label>Куда доставить<input id="dropoff" name="dropoff" required maxlength="160" placeholder="Москва, улица и дом"></label>
         <button type="button" id="swap" class="swap" aria-label="Поменять адреса местами" title="Поменять адреса местами">⇄</button></div>
       </fieldset>
+      <details class="form-details" id="handling-details"><summary>Этажи, лифты и подъезд</summary>
+        <div class="two"><label>Этаж при погрузке<input name="pickupFloor" type="number" min="-5" max="200"></label><label>Этаж при выгрузке<input name="dropoffFloor" type="number" min="-5" max="200"></label>
+        <label>Лифт при погрузке<select name="pickupLift"><option value="">Не указано</option><option>Грузовой</option><option>Пассажирский</option><option>Нет лифта</option></select></label>
+        <label>Лифт при выгрузке<select name="dropoffLift"><option value="">Не указано</option><option>Грузовой</option><option>Пассажирский</option><option>Нет лифта</option></select></label></div>
+        <label>Подъезд и пропускной режим<textarea name="accessNote" maxlength="400" placeholder="Например, у второго подъезда есть шлагбаум"></textarea></label>
+        <label class="inline-check"><input name="disassembly" type="checkbox"> Понадобится разборка мебели</label>
+      </details>
       <fieldset><legend>Дата и время подачи</legend>
         <div class="two"><label>Дата<input type="date" id="date" name="date" required></label>
         <label>Время по Москве<select id="time" name="time" required><option value="">Выберите время</option></select></label></div>
       </fieldset>
-      <fieldset><legend>Вес мебели</legend>
+      <fieldset><legend>Что перевозим</legend>
+        <label class="sr" for="weight-mode">Способ расчёта веса</label><select id="weight-mode"><option value="manual">Указать общий вес</option><option value="list">Составить список мебели</option></select>
+        <div id="weight-manual">
         <div class="weight-row"><div class="range-wrap"><label class="sr" for="slider">Вес в килограммах</label><input id="slider" type="range" min="1" max="1500" value="100"><div class="range-labels"><span>1 кг</span><span>1 500 кг</span></div></div>
         <label class="number"><span class="sr">Точный вес в килограммах</span><input id="weight" name="weight" type="number" min="1" max="1500" value="100" required><span aria-hidden="true">кг</span></label></div>
+        </div>
+        <div id="cargo-list" hidden><p class="field-note">Вес указан за один предмет. Размеры в сантиметрах можно заполнить, чтобы уточнить подбор машины.</p>
+          <div id="cargo-rows"></div><button class="outline" id="add-cargo" type="button">Добавить предмет</button>
+          <button class="text-btn" type="button" data-chat="Что нужно уточнить по списку мебели?">Проверить список с помощником</button>
+          <p id="cargo-summary" class="field-note" aria-live="polite"></p>
+        </div>
         <button class="text-btn" type="button" data-chat="Как оценить вес мебели?">Как оценить вес мебели?</button>
       </fieldset>
       <fieldset id="vehicle-field"><legend>Автомобиль</legend>
         <div class="vehicle-options" id="vehicle-options"></div>
+        <button class="outline recommendation" id="apply-vehicle" type="button" hidden>Применить подбор</button>
         <p id="vehicle-note" class="field-note" aria-live="polite"></p>
         <a class="text-btn" href="avtopark.html">Сравнить машины</a>
       </fieldset>
@@ -47,14 +66,19 @@
         <label class="service"><input type="checkbox" id="loaders"><span><strong>Два грузчика</strong><small>Погрузка и выгрузка</small></span><b>+2 400 ₽</b></label>
         <label class="service"><input type="checkbox" id="packing"><span><strong>Упаковка мебели</strong><small>Плёнка и защита углов</small></span><b>+890 ₽</b></label>
       </fieldset>
+      <details class="form-details" id="contact-details"><summary>Контакты для заявки</summary><div class="two">
+        <label>Контактное лицо<input name="contactName" autocomplete="name" maxlength="80"></label><label>Телефон<input name="contactPhone" type="tel" autocomplete="tel" maxlength="32"></label>
+        <label>Электронная почта<input name="contactEmail" type="email" autocomplete="email" maxlength="120"></label><label>Организация<input name="company" autocomplete="organization" maxlength="120"></label>
+      </div></details>
     </div>
     <aside class="estimate" aria-labelledby="estimate-title">
       <div class="estimate-header"><span class="estimate-icon" aria-hidden="true">₽</span><h3 id="estimate-title">Ваш расчёт</h3></div>
-      <dl><div><dt>Автомобиль</dt><dd id="estimate-vehicle">Легковой универсал</dd></div><div><dt>Подача машины</dt><dd>1 490 ₽</dd></div><div><dt>Вес · 250 ₽/кг</dt><dd id="cargo-price">25 000 ₽</dd></div><div id="extras-line" hidden><dt>Дополнительные услуги</dt><dd id="extras-price"></dd></div></dl>
-      <div class="total-label">Предварительная стоимость</div><output id="total" for="weight loaders packing" aria-live="polite">26 490 ₽</output>
+      <dl><div><dt>Автомобиль</dt><dd id="estimate-vehicle">Легковой универсал</dd></div><div><dt>Подача машины</dt><dd>1 490 ₽</dd></div><div><dt>Вес · 30 ₽/кг</dt><dd id="cargo-price">3 000 ₽</dd></div><div id="extras-line" hidden><dt>Дополнительные услуги</dt><dd id="extras-price"></dd></div></dl>
+      <div class="total-label">Предварительная стоимость</div><output id="total" for="weight loaders packing" aria-live="polite">4 490 ₽</output>
+      <details class="quote-compare"><summary>Сравнить с грузчиками и без</summary><dl><div><dt>Без грузчиков</dt><dd id="without-loaders">—</dd></div><div><dt>С двумя грузчиками</dt><dd id="with-loaders">—</dd></div></dl></details>
       <button class="primary order-btn" type="submit">Сохранить заявку</button>
       <p class="estimate-note">Тарифы демонстрационные. Заявка сохраняется в этом браузере.</p>
-      <button id="saved-button" class="text-btn" type="button" hidden>Открыть сохранённую заявку</button>
+      <a class="text-btn" href="kabinet.html">Перейти к моим заявкам</a>
     </aside>
   </form>
 </section>
@@ -65,6 +89,6 @@
 <div id="messages" class="messages" role="log" aria-live="polite"><p class="message answer">Помогу оценить вес мебели, разобраться в тарифе и подготовиться к переезду. Что вас интересует?</p></div>
 <div class="prompts"><button type="button">Как упаковать мебель?</button><button type="button">Как оценить вес?</button><button type="button">Сколько стоит 200 кг?</button></div>
 <form id="chat-form"><label class="sr" for="chat-input">Ваш вопрос</label><input id="chat-input" maxlength="400" placeholder="Напишите вопрос…" required><button type="submit" class="primary">Отправить</button></form></div></dialog>
-<dialog id="receipt" aria-labelledby="receipt-title"><div class="receipt-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✓</div><div><h2 id="receipt-title">Заявка сохранена</h2><p>Её можно открыть в этом браузере.</p></div><button class="close" type="button" aria-label="Закрыть заявку" data-close>×</button></header><dl id="receipt-list"></dl><button class="primary" type="button" data-close>Готово</button></div></dialog>
+<dialog id="receipt" aria-labelledby="receipt-title"><div class="receipt-shell"><header class="dialog-head"><div class="chat-icon" aria-hidden="true">✓</div><div><h2 id="receipt-title">Заявка сохранена</h2><p>Её можно открыть в этом браузере.</p></div><button class="close" type="button" aria-label="Закрыть заявку" data-close>×</button></header><dl id="receipt-list"></dl><div class="receipt-actions"><button class="outline" type="button" data-close>Готово</button><a id="open-account" class="primary" href="kabinet.html">Открыть в кабинете</a></div></div></dialog>
 </body>
 </html>

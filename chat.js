@@ -9,7 +9,7 @@ const knowledge = [
   { topic: "loaders", pattern: /грузчик|погруз|выгруз|поднять|спустить/, answer: "В форме можно добавить двух грузчиков за 2 400 ₽. Услуга включает погрузку и выгрузку. Для тяжёлой или крупной мебели заранее подготовьте вес, габариты, этажи и информацию о лифте." },
   { topic: "schedule", pattern: /время|дат[ауые]|слот|подач[уа]|сегодня|завтра|вечером|утром|когда/, answer: "В форме можно выбрать дату и время по Москве с 08:00 до 21:30 с шагом в полчаса. Прошедшие интервалы скрываются. Выбранное время сохраняется в заявке как пожелание." },
   { topic: "route", pattern: /адрес|маршрут|москв|достав|забер|подъезд|останов|парков/, answer: "Укажите улицу и дом, откуда забрать мебель и куда её доставить. Проверьте возможность подъезда к обоим домам. В этом калькуляторе адреса сохраняются в заявке, стоимость определяется весом и услугами." },
-  { topic: "save", pattern: /заявк|заказ|отправ|контакт|позвон|телефон|оплат|отмен|перенести/, answer: "Заполните маршрут, дату, время, вес и тип машины, затем нажмите «Сохранить заявку». Последнюю заявку можно открыть под калькулятором. В этой версии она хранится в браузере, а время подачи и оплата не подтверждаются." },
+  { topic: "save", pattern: /заявк|заказ|отправ|контакт|позвон|телефон|оплат|отмен|перенести/, answer: "Заполните маршрут, дату, время, вес и тип машины, затем нажмите «Сохранить заявку». История и подробности заявок доступны в личном кабинете. В этой версии она хранится в браузере, а время подачи и оплата не подтверждаются." },
 ];
 
 function answerTo(question) {
@@ -35,11 +35,14 @@ function answerTo(question) {
       (extras ? ", плюс выбранные услуги на " + money(extras) : "") + ". По весу подойдёт " + vehicle.name.toLowerCase() + ".";
   }
   const weight = byId("weight");
-  if (wantsPrice && /текущ|в форме|мой расчет|с грузчиками и упаковкой/.test(normalized) && weight?.validity.valid) {
+  if (wantsPrice && /текущ|в форме|мой расчет|с грузчиками и упаковкой/.test(normalized) && weight?.valueAsNumber >= 1 && weight.valueAsNumber <= maxWeight) {
     const vehicle = fleet.find(({ id }) => id === byId("order").elements.vehicle.value);
-    if (vehicle && weight.valueAsNumber > vehicle.capacity) {
-      return "Для " + kilograms(weight.valueAsNumber) + " выберите машину большей вместимости. По весу подойдёт " +
-        smallestVehicle(weight.valueAsNumber).name.toLowerCase() + ".";
+    const items = byId("weight-mode") ? readCargo().items : [];
+    const fallbackVehicle = smallestVehicle(weight.valueAsNumber, items);
+    if (vehicle && !vehicleFits(vehicle, weight.valueAsNumber, items)) {
+      return fallbackVehicle
+        ? "По введённым данным подойдёт " + fallbackVehicle.name.toLowerCase() + "."
+        : "Проверьте размеры предметов. По введённым данным ни одна машина не подходит.";
     }
     return "В вашем текущем расчёте " + weight.valueAsNumber + " кг. Итого " +
       money(estimate(weight.valueAsNumber, chosenExtras())) + " с учётом выбранных услуг.";
@@ -54,6 +57,18 @@ function answerTo(question) {
   if (wantsVehicle) {
     const options = fleet.map((vehicle) => vehicle.name + " — до " + kilograms(vehicle.capacity)).join("\n");
     return options + "\n\nНапишите общий вес, например «Какую машину выбрать для 300 кг?». Проверьте габариты мебели перед выбором.";
+  }
+  if (/спис(?:ок|к)|габарит|размер|чего не хватает/.test(normalized) && byId("weight-mode")?.value === "list") {
+    const cargo = readCargo();
+    const missingSizes = cargo.items.filter(({ length, width, height }) => !(length && width && height));
+    if (missingSizes.length) {
+      return "Для подбора по размерам добавьте длину, ширину и высоту: " +
+        missingSizes.map(({ name }) => name || "предмет без названия").slice(0, 4).join(", ") +
+        ". Измеряйте в том виде, в котором мебель поедет.";
+    }
+    return cargo.valid
+      ? "Размеры всех предметов заполнены. Проверьте вес и количество, затем примените подбор машины."
+      : "Проверьте выделенные поля. Для расчёта нужны название, количество и вес каждого предмета.";
   }
   const matches = knowledge.filter(({ pattern }) => pattern.test(normalized));
   if (matches.length) return matches.slice(0, 2).map(({ answer }) => answer).join("\n\n");

@@ -1,6 +1,5 @@
 "use strict";
 
-const storageKey = "mebel-v-puti:last-order";
 const order = byId("order");
 const pickup = byId("pickup");
 const dropoff = byId("dropoff");
@@ -10,28 +9,6 @@ const weight = byId("weight");
 const slider = byId("slider");
 const loaders = byId("loaders");
 const packing = byId("packing");
-let savedOrder = readSavedOrder();
-
-function readSavedOrder() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    return Array.isArray(saved) && saved.every((row) =>
-      Array.isArray(row) && row.length === 2 && row.every((cell) => typeof cell === "string")
-    ) ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-function moscowClock() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(new Date());
-  const clock = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return { date: [clock.year, clock.month, clock.day].join("-"), time: clock.hour + ":" + clock.minute };
-}
-
 function updateTimes() {
   const now = moscowClock();
   const previous = time.value;
@@ -50,47 +27,76 @@ function updateTimes() {
   );
 }
 
+
 const vehicleOptions = byId("vehicle-options");
-renderFleet(vehicleOptions, true);
-const requestedVehicle = new URLSearchParams(location.search).get("vehicle");
-const initialVehicle = fleet.find(({ id }) => id === requestedVehicle) ?? fleet[0];
-order.elements.vehicle.value = initialVehicle.id;
+const params = new URLSearchParams(location.search);
+const source = readOrders().find(({ id }) => id === (params.get("edit") || params.get("repeat")));
+const editing = Boolean(source && !source.legacy && params.has("edit"));
+const service = byId("service-type");
+let recommended;
+let currentCargo;
 
 function chosenVehicle() {
   return fleet.find(({ id }) => id === order.elements.vehicle.value);
 }
 
-function updateVehicle() {
+function weightForQuote() {
+  const cargo = readCargo();
+  const listed = byId("weight-mode").value === "list";
+  const amount = listed ? cargo.weight : weight.valueAsNumber;
+  const valid = cargo.valid && Number.isInteger(amount) && amount >= 1 && amount <= maxWeight;
+  if (listed) {
+    weight.value = valid ? amount : "";
+    byId("cargo-summary").textContent = valid ? "Общий вес: " + kilograms(amount) :
+      cargo.valid && amount > maxWeight ? "Общий вес превышает предел " + kilograms(maxWeight) + "." :
+      "Проверьте вес, количество и размеры предметов.";
+  }
+  return { ...cargo, amount, valid };
+}
+
+function updateVehicle(cargo) {
   const vehicle = chosenVehicle();
-  const validWeight = weight.validity.valid;
-  const fits = validWeight && vehicle && weight.valueAsNumber <= vehicle.capacity;
+  recommended = cargo.valid ? smallestVehicle(cargo.amount, cargo.items) : null;
+  const fits = cargo.valid && !!vehicle && vehicleFits(vehicle, cargo.amount, cargo.items);
   let note = "";
-  if (validWeight && vehicle) {
+  if (cargo.valid && recommended) {
     note = fits
-      ? "Проверьте габариты мебели перед выбором машины."
-      : "Эта машина рассчитана на вес до " + kilograms(vehicle.capacity) +
-        ". Выберите " + smallestVehicle(weight.valueAsNumber).name.toLowerCase() + " или машину большей вместимости.";
+      ? "По введённым данным подойдёт " + recommended.name.toLowerCase() + ". Проверьте проёмы и объём всей партии."
+      : "Для этого веса или размеров выберите " + recommended.name.toLowerCase() + " или машину большей вместимости.";
+  } else if (cargo.valid) {
+    note = "Для указанных размеров не подходит ни одна машина. Проверьте замеры или укажите размеры после разборки.";
   }
   const status = byId("vehicle-note");
   status.textContent = note;
-  status.classList.toggle("field-warning", validWeight && !!vehicle && !fits);
+  status.classList.toggle("field-warning", cargo.valid && !fits);
   for (const input of order.elements.vehicle) {
-    input.setCustomValidity(!fits && validWeight && input.checked ? note : "");
+    input.setCustomValidity(!fits && cargo.valid && input.checked ? note : "");
   }
   byId("estimate-vehicle").textContent = vehicle?.name ?? "Выберите машину";
+  byId("apply-vehicle").hidden = !recommended || recommended.id === vehicle?.id;
   return fits;
 }
 
 function updatePrice() {
-  const valid = weight.validity.valid;
-  const canTransport = updateVehicle();
+  currentCargo = weightForQuote();
+  const { amount, valid } = currentCargo;
+  const canTransport = updateVehicle(currentCargo);
   const extras = chosenExtras();
-  byId("cargo-price").textContent = valid ? money(weight.valueAsNumber * tariff.kilogram) : "—";
+  byId("cargo-price").textContent = valid ? money(amount * tariff.kilogram) : "—";
   byId("extras-line").hidden = !extras;
   byId("extras-price").textContent = money(extras);
-  byId("total").textContent = canTransport ? money(estimate(weight.valueAsNumber, extras)) : "—";
+  byId("total").textContent = canTransport ? money(estimate(amount, extras)) : "—";
+  const withoutLoaders = valid ? estimate(amount, packing.checked ? tariff.packing : 0) : 0;
+  byId("without-loaders").textContent = valid ? money(withoutLoaders) : "—";
+  byId("with-loaders").textContent = valid ? money(withoutLoaders + tariff.loaders) : "—";
+  return canTransport;
 }
 
+byId("apply-vehicle").addEventListener("click", () => {
+  order.elements.vehicle.value = recommended.id;
+  order.querySelector('input[name="vehicle"]:checked').focus();
+  updatePrice();
+});
 slider.addEventListener("input", () => {
   weight.value = slider.value;
   updatePrice();
@@ -112,34 +118,75 @@ function clearAddressValidity() {
 [pickup, dropoff].forEach((input) => input.addEventListener("input", clearAddressValidity));
 byId("swap").addEventListener("click", () => {
   [pickup.value, dropoff.value] = [dropoff.value, pickup.value];
+  for (const type of ["Floor", "Lift"]) {
+    const from = order.elements["pickup" + type];
+    const to = order.elements["dropoff" + type];
+    [from.value, to.value] = [to.value, from.value];
+  }
   clearAddressValidity();
 });
 
+
 const receipt = byId("receipt");
-const savedButton = byId("saved-button");
-function showReceipt(rows, stored = true) {
+
+function showReceipt(record, stored = true, message = "") {
   byId("receipt-title").textContent = stored ? "Заявка сохранена" : "Заявка подготовлена";
   receipt.querySelector("header p").textContent = stored
-    ? "Она хранится в этом браузере."
-    : "Браузер заблокировал сохранение. Проверьте детали ниже.";
-  byId("receipt-list").replaceChildren(...rows.map(([label, value]) => {
-    const row = document.createElement("div");
-    const term = document.createElement("dt");
-    const detail = document.createElement("dd");
-    term.textContent = label;
-    detail.textContent = value;
-    row.append(term, detail);
-    return row;
-  }));
+    ? "Она появится в личном кабинете. Подача машины пока не подтверждена."
+    : message;
+  byId("receipt-list").replaceChildren(...detailNodes(orderDetails(record)));
+  const accountLink = byId("open-account");
+  accountLink.hidden = !stored;
+  if (stored) accountLink.href = "kabinet.html?order=" + encodeURIComponent(record.id) + "#history";
   receipt.showModal();
 }
 
-savedButton.hidden = !savedOrder;
-savedButton.addEventListener("click", () => showReceipt(savedOrder));
+function loadForm() {
+  const profile = readProfile();
+  const fields = source?.fields ?? {};
+  renderFleet(vehicleOptions, true);
+  order.elements.vehicle.value = fleet.find(({ id }) => id === (source?.vehicle || params.get("vehicle")))?.id ?? fleet[0].id;
+  const initialService = source?.serviceType ?? params.get("service");
+  service.value = Object.hasOwn(orderServices, initialService) ? initialService : "standard";
+  pickup.value = source?.pickup ?? "";
+  dropoff.value = source?.dropoff ?? "";
+  if (source?.weight >= 1 && source.weight <= maxWeight) slider.value = source.weight;
+  loaders.checked = !!source?.loaders;
+  packing.checked = !!source?.packing;
+  for (const field of savedFields) order.elements[field].value = fields[field] ?? "";
+  order.elements.disassembly.checked = !!source?.disassembly;
+  const contacts = { contactName: profile.name, contactPhone: profile.phone, contactEmail: profile.email, company: profile.company };
+  for (const [field, value] of Object.entries(contacts)) order.elements[field].value = fields[field] ?? value ?? "";
+  byId("contact-details").open = service.value === "office" || Object.keys(contacts).some((key) => order.elements[key].value);
+  byId("handling-details").open = !!source?.disassembly || savedFields.slice(0, 5).some((key) => fields[key]);
+  for (const item of source?.items?.length ? source.items : [{}]) cargoRow(item);
+  byId("weight-mode").value = source?.items?.length ? "list" : "manual";
+  if (editing && source.date >= moscowClock().date) date.value = source.date;
+  updateTimes();
+  if (editing && date.value) time.value = source.time;
+  if (editing) {
+    const editNote = byId("edit-note");
+    editNote.hidden = false;
+    if (Number.isFinite(savedRate(source)) && savedRate(source) !== tariff.kilogram) {
+      editNote.textContent += " При сохранении сумма обновится по тарифу " + money(tariff.kilogram) + "/кг.";
+    }
+  }
+  toggleCargoMode();
+}
+
+service.addEventListener("change", () => {
+  if (service.value === "office") byId("contact-details").open = true;
+});
+
+order.addEventListener("invalid", (event) => {
+  const details = event.target.closest("details");
+  if (details) details.open = true;
+}, true);
+
 order.addEventListener("submit", (event) => {
   event.preventDefault();
   updateTimes();
-  updatePrice();
+  const canTransport = updatePrice();
   for (const address of [pickup, dropoff]) {
     address.setCustomValidity(address.value.trim() ? "" : "Введите улицу и номер дома.");
   }
@@ -147,33 +194,36 @@ order.addEventListener("submit", (event) => {
     dropoff.setCustomValidity("Укажите другой адрес доставки.");
   }
   if (!order.reportValidity()) return;
-
-  const when = new Intl.DateTimeFormat("ru-RU", {
-    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(new Date(date.value + "T00:00:00Z"));
-  const extras = [
-    ...(loaders.checked ? ["два грузчика"] : []),
-    ...(packing.checked ? ["упаковка"] : []),
-  ];
-  const rows = [
-    ["Откуда", pickup.value.trim()],
-    ["Куда", dropoff.value.trim()],
-    ["Дата и время", when + ", " + time.value + " МСК"],
-    ["Автомобиль", chosenVehicle().name],
-    ["Вес", weight.valueAsNumber.toLocaleString("ru-RU") + " кг"],
-    ["Услуги", extras.join(", ") || "Без дополнительных услуг"],
-    ["Стоимость", money(estimate(weight.valueAsNumber, chosenExtras()))],
-  ];
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(rows));
-  } catch {
-    showReceipt(rows, false);
+  if (!canTransport) {
+    if (!currentCargo.valid && byId("weight-mode").value === "list") byId("weight-mode").focus();
     return;
   }
-  savedOrder = rows;
-  savedButton.hidden = false;
-  showReceipt(rows);
+
+  const amount = currentCargo.amount;
+  const extra = chosenExtras();
+  const entry = {
+    pickup: pickup.value.trim(), dropoff: dropoff.value.trim(), date: date.value, time: time.value,
+    serviceType: service.value, vehicle: chosenVehicle().id, weight: amount, items: currentCargo.items,
+    loaders: loaders.checked, packing: packing.checked, disassembly: order.elements.disassembly.checked,
+    fields: Object.fromEntries(savedFields.map((field) => [field, order.elements[field].value.trim()])),
+    quote: { base: tariff.base, kilogram: tariff.kilogram, cargo: amount * tariff.kilogram, extras: extra, total: estimate(amount, extra) },
+  };
+  if (editing) {
+    entry.id = source.id;
+    entry.expectedUpdate = source.updatedAt;
+  }
+  let record;
+  try {
+    record = storeOrder(entry);
+  } catch (error) {
+    const message = error.message === "stale-order"
+      ? "Заявка изменилась в другой вкладке. Откройте свежую версию в личном кабинете."
+      : "Браузер заблокировал сохранение. Проверьте детали ниже.";
+    showReceipt(entry, false, message);
+    return;
+  }
+  if (editing) source.updatedAt = record.updatedAt;
+  showReceipt(record);
 });
 
-updateTimes();
-updatePrice();
+loadForm();
